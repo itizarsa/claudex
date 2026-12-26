@@ -10,8 +10,7 @@ let package = Package(
     targets: [
         .target(
             name: "ClaudexCore",
-            path: "Sources/ClaudexCore",
-            swiftSettings: [.swiftLanguageMode(.v5)]
+            path: "Sources/ClaudexCore"
         ),
         .executableTarget(
             name: "claudex",
@@ -19,14 +18,12 @@ let package = Package(
             path: "Sources/claudex",
             exclude: [
                 "App/UsagePopover.prototype.html",
-            ],
-            swiftSettings: [.swiftLanguageMode(.v5)]
+            ]
         ),
         .testTarget(
             name: "ClaudexCoreTests",
             dependencies: ["ClaudexCore"],
-            path: "Tests/ClaudexCoreTests",
-            swiftSettings: [.swiftLanguageMode(.v5)]
+            path: "Tests/ClaudexCoreTests"
         ),
     ]
 )

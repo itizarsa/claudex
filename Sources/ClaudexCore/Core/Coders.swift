@@ -2,24 +2,16 @@ import Foundation
 
 /// Timestamps may or may not carry fractional seconds, so both forms are accepted.
 enum ISO8601 {
-    private static let withFractional: ISO8601DateFormatter = {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return formatter
-    }()
-
-    private static let plain: ISO8601DateFormatter = {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime]
-        return formatter
-    }()
+    // Format styles are Sendable value types, so they can be shared statics under Swift 6.
+    private static let withFractional = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
+    private static let plain = Date.ISO8601FormatStyle()
 
     static func date(from text: String) -> Date? {
-        withFractional.date(from: text) ?? plain.date(from: text)
+        (try? withFractional.parse(text)) ?? (try? plain.parse(text))
     }
 
     static func string(from date: Date) -> String {
-        withFractional.string(from: date)
+        withFractional.format(date)
     }
 }
 

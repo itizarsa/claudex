@@ -1,6 +1,6 @@
 import Foundation
 
-public enum Severity {
+public enum Severity: Sendable {
     case unknown
     case calm      // < 70
     case warm      // 70 ..< 90
@@ -24,7 +24,7 @@ public enum Severity {
 ///
 /// Only the elapsed-time marker is tinted with it. The bar keeps severity, so "how full" and
 /// "how fast" stay separable at a glance.
-public enum Pace {
+public enum Pace: Sendable {
     case comfortable   // projected < 50%
     case onTrack       // 50 ..< 75
     case warming       // 75 ..< 90
