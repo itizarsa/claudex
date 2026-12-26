@@ -17,7 +17,31 @@ import ClaudexCore
 enum MenuBarIcon {
     struct Entry {
         var alias: String
-        var fiveHour: UsageWindow
+        /// The five-hour window, or the weekly one when the session has no reading yet.
+        var window: UsageWindow
+        /// Drawn on a dashed track, so a weekly reading never passes for a session one.
+        var isWeekly = false
+
+        /// The session window, falling back to the weekly one between sessions: before the
+        /// first message no five-hour window is running (no reset time, or one already past),
+        /// and the ring would sit empty.
+        init(alias: String, snapshot: UsageSnapshot?, now: Date = Date()) {
+            self.alias = alias
+            let session = snapshot?.fiveHour ?? .unknown
+            let running = session.percent != nil && (session.resetsAt.map { $0 > now } ?? false)
+            if !running, let weekly = snapshot?.weekly, weekly.percent != nil {
+                window = weekly
+                isWeekly = true
+            } else {
+                window = session
+            }
+        }
+
+        init(alias: String, window: UsageWindow, isWeekly: Bool = false) {
+            self.alias = alias
+            self.window = window
+            self.isWeekly = isWeekly
+        }
     }
 
     /// Points between adjacent rings. The notch already spends the point either side of each
@@ -54,9 +78,9 @@ enum MenuBarIcon {
                 )
                 let center = NSPoint(x: ringBox.midX, y: ringBox.midY)
 
-                drawTrack(center: center, radius: radius, lineWidth: lineWidth)
-                drawUsageArc(entry.fiveHour, center: center, radius: radius, lineWidth: lineWidth)
-                drawTimeNotch(entry.fiveHour, center: center, radius: radius, lineWidth: lineWidth)
+                drawTrack(center: center, radius: radius, lineWidth: lineWidth, dashed: entry.isWeekly)
+                drawUsageArc(entry.window, center: center, radius: radius, lineWidth: lineWidth)
+                drawTimeNotch(entry.window, center: center, radius: radius, lineWidth: lineWidth)
                 drawAlias(entry.alias, in: ringBox, radius: radius, lineWidth: lineWidth)
             }
 
@@ -77,11 +101,18 @@ enum MenuBarIcon {
 
     /// The full circle, always drawn, neutral. It is what makes a 20% arc read as "20% of a
     /// ring" instead of a stray stroke, and it keeps the icon the same shape at every level.
-    private static func drawTrack(center: NSPoint, radius: CGFloat, lineWidth: CGFloat) {
+    private static func drawTrack(center: NSPoint, radius: CGFloat, lineWidth: CGFloat, dashed: Bool) {
         let track = NSBezierPath()
         track.appendArc(withCenter: center, radius: radius, startAngle: 0, endAngle: 360)
         track.lineWidth = lineWidth
-        track.lineCapStyle = .round
+        if dashed {
+            // Twenty-four dashes round the ring: short enough to read as dashed at 22 pt.
+            let dash = 2 * .pi * radius / 24
+            track.setLineDash([dash, dash], count: 2, phase: 0)
+            track.lineCapStyle = .butt
+        } else {
+            track.lineCapStyle = .round
+        }
         // Solid enough to read as a track on the menu bar's own translucency. At 0.15 the
         // unfilled part of the ring disappeared and a partial arc looked like a stray stroke;
         // at 0.28 it competed with the arc. The reference could not settle this — every capture

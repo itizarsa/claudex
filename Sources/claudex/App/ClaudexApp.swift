@@ -71,14 +71,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         guard let button = statusItem.button else { return }
 
         let account = state.accounts.first
-        let entry = MenuBarIcon.Entry(
-            alias: account?.badge ?? "-",
-            fiveHour: account?.snapshot?.fiveHour ?? .unknown
-        )
+        let entry = MenuBarIcon.Entry(alias: account?.badge ?? "-", snapshot: account?.snapshot)
         statusItem.length = MenuBarIcon.width(forRings: 1)
         button.image = MenuBarIcon.rings([entry])
         button.imagePosition = .imageOnly
-        button.toolTip = account.map { "Claude: \($0.email)" } ?? "Claudex usage"
+        button.toolTip = account.map { account in
+            let plan = account.plan.isEmpty ? "" : " (\(account.plan))"
+            return "Claude: \(account.email)\(plan)" + (entry.isWeekly ? ", weekly until the session starts" : "")
+        } ?? "Claudex usage"
     }
 }
 

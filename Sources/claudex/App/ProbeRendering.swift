@@ -87,7 +87,7 @@ extension Probe {
                 resetsAt: Date().addingTimeInterval(5 * 3600 * (1 - spent)),
                 windowSeconds: 5 * 3600
             )
-            return MenuBarIcon.Entry(alias: alias, fiveHour: window)
+            return MenuBarIcon.Entry(alias: alias, window: window)
         }
         let image = MenuBarIcon.rings(entries)
 
