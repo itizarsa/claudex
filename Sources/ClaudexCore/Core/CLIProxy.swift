@@ -16,8 +16,13 @@ public struct UsageAccount: Identifiable, Equatable, Sendable {
     public let health: String
     public var snapshot: UsageSnapshot?
 
-    /// Two letters for the menu bar ring.
-    public var badge: String { String(email.prefix(2)).uppercased() }
+    /// Two letters for the menu bar ring, set by `CLIProxy.assignBadges` so they differ across
+    /// accounts. Until then, the email's first two letters.
+    public var badge: String {
+        get { assignedBadge ?? String(email.prefix(2)).uppercased() }
+        set { assignedBadge = newValue }
+    }
+    var assignedBadge: String?
 
     public enum Status: Equatable, Sendable {
         case ready
@@ -103,7 +108,31 @@ public enum CLIProxy {
             )
         }
         markActive(&accounts)
+        assignBadges(&accounts)
         return accounts
+    }
+
+    /// Two letters per account that tell its holder apart at a glance: the email domain's
+    /// initial and the plan's (SP superfans Personal, ST superfans Team, GP gmail Personal).
+    /// Accounts that still share letters take the email's first letter in place of the
+    /// domain's, and any left over a number.
+    public static func assignBadges(_ accounts: inout [UsageAccount]) {
+        func initial(_ s: Substring) -> String { s.first.map { String($0).uppercased() } ?? "?" }
+        func parts(_ a: UsageAccount) -> (local: Substring, domain: Substring) {
+            let split = a.email.split(separator: "@", maxSplits: 1)
+            return (split.first ?? "", split.count > 1 ? split[1].split(separator: ".").first ?? "" : "")
+        }
+        func second(_ a: UsageAccount) -> String {
+            a.plan.isEmpty ? String(parts(a).domain.dropFirst().prefix(1)).uppercased() : String(a.plan.prefix(1))
+        }
+        var badges = accounts.map { initial(parts($0).domain) + second($0) }
+        func clashing() -> [Int] {
+            let counts = Dictionary(badges.map { ($0, 1) }, uniquingKeysWith: +)
+            return badges.indices.filter { counts[badges[$0]]! > 1 }
+        }
+        for i in clashing() { badges[i] = initial(parts(accounts[i]).local) + second(accounts[i]) }
+        for (n, i) in clashing().enumerated() { badges[i] = initial(parts(accounts[i]).domain) + String(n + 1) }
+        for i in accounts.indices { accounts[i].badge = badges[i] }
     }
 
     /// Why the hub isn't routing through the account, in words. A quota cooldown is the usual

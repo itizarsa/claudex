@@ -110,3 +110,24 @@ import Testing
         #expect(active([account("down", week: 50, resetIn: 100, health: "expired")]) == nil)
     }
 }
+
+@Suite struct BadgeTests {
+    private func account(_ email: String, _ plan: String) -> UsageAccount {
+        UsageAccount(id: email + plan, authIndex: "1", email: email, plan: plan, health: "ready")
+    }
+
+    @Test func domainAndPlanTellSameNamedAccountsApart() {
+        var accounts = [account("arshath@superfans.io", "Personal"), account("arshath@superfans.io", "Team"),
+                        account("arsadvc@gmail.com", "Personal")]
+        CLIProxy.assignBadges(&accounts)
+        #expect(accounts.map(\.badge) == ["SP", "ST", "GP"])
+    }
+
+    @Test func clashesFallBackToTheEmailThenANumber() {
+        var accounts = [account("arshath@superfans.io", "Team"), account("shangara@superfans.io", "Team"),
+                        account("a@x.com", ""), account("a@x.com", "")]
+        CLIProxy.assignBadges(&accounts)
+        #expect(accounts.map(\.badge) == ["AT", "ST", "X1", "X2"])
+        #expect(Set(accounts.map(\.badge)).count == accounts.count)
+    }
+}
