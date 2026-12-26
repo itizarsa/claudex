@@ -65,9 +65,9 @@ struct SettingsPanel: View {
         .padding(.horizontal, Theme.cardPaddingH)
         .padding(.vertical, Theme.cardPaddingV)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(
+        .background(
             RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous)
-                .strokeBorder(Theme.cardStroke, lineWidth: Theme.cardStrokeWidth)
+                .fill(Theme.card)
         )
     }
 

@@ -3,21 +3,17 @@ import SwiftUI
 
 /// One place for surface, type and spacing decisions so the popover and the ring agree.
 ///
-/// The values match Claude Usage Tracker's popover, which is the look this app is aiming at:
-/// a `.hudWindow` vibrancy layer under a flat tint, outlined cards with no fill, and one
-/// accent hue for identity that stays clear of the three severity steps carrying usage.
+/// Graphite: a solid neutral surface with filled cards. Vibrancy let the wallpaper tint the
+/// panel and left outlined cards barely separated from it; a solid surface reads the same on
+/// every desktop. One accent hue marks identity, clear of the three severity steps.
 enum Theme {
-    // Surfaces. The tint sits on top of the material rather than replacing it, so the panel
-    // reads as system chrome. `VisualEffectBackground` supplies the material underneath.
-    static let popoverTint = Color.black.opacity(0.25)
-    /// Cards are outlined, not filled.
-    static let card = Color.clear
-    static let cardStroke = Color.primary.opacity(0.1)
-    static let hairline = Color.primary.opacity(0.1)
-    /// Sampled from the reference: its unfilled track is #383636 against a #212020 card. Ours
-    /// sits on vibrancy rather than a flat fill, so the value is expressed as a white overlay
-    /// that lands on the same grey over that background.
-    static let track = Color.white.opacity(0.13)
+    // Surfaces: #1B1B1D panel, #252528 cards, #3A3A3E track. The panel is always dark.
+    static let popover = Color(red: 27 / 255, green: 27 / 255, blue: 29 / 255)
+    static let card = Color(red: 37 / 255, green: 37 / 255, blue: 40 / 255)
+    static let hairline = Color.white.opacity(0.08)
+    static let track = Color(red: 58 / 255, green: 58 / 255, blue: 62 / 255)
+    /// The live account's outline, the accent at partial strength so it marks without shouting.
+    static let liveStroke = Color.accentColor.opacity(0.55)
     /// The identity hue: alias badge and the active tag, both at low opacity. Kept distinct
     /// from severity so "which account" and "how full" never compete.
     static let accent = Color.accentColor
@@ -33,13 +29,8 @@ enum Theme {
     static let controlRadius: CGFloat = 6
     static let barRadius: CGFloat = 1.5
 
-    // A hairline at 0.5 rather than 1: the border defines the card's edge without becoming a
-    // line the eye has to read past on every row.
-    static let cardStrokeWidth: CGFloat = 0.5
     static let cardPaddingH: CGFloat = 10
-    /// The rail marking the live account. Two points: enough to read as a marked edge from
-    /// across the desktop, thin enough not to become a fourth colour in the card.
-    static let activeRailWidth: CGFloat = 2
+    static let liveStrokeWidth: CGFloat = 1
     static let cardPaddingV: CGFloat = 8
     // The bar is a reading aid under the percentage, not the headline. Thin keeps it that way:
     // the reference's 8 px at 2x competed with the number above it, so the bar is drawn at
@@ -69,21 +60,6 @@ enum Theme {
     static let pill = Font.system(size: 9, weight: .medium)
     /// The organisation beside an account's name. A step under the name it qualifies.
     static let chip = Font.system(size: 8, weight: .semibold)
-}
-
-/// The popover's backdrop: a HUD vibrancy layer with a flat tint over it. The tint is what
-/// gives the panel density; the material alone reads too thin against a bright desktop.
-struct VisualEffectBackground: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSVisualEffectView {
-        let view = NSVisualEffectView()
-        view.material = .hudWindow
-        view.blendingMode = .behindWindow
-        view.state = .active
-        view.isEmphasized = true
-        return view
-    }
-
-    func updateNSView(_ view: NSVisualEffectView, context: Context) {}
 }
 
 /// Severity colours. Thresholds and hues both follow Claude Usage Tracker: safe under 70,

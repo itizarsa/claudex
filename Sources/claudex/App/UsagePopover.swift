@@ -25,8 +25,8 @@ struct UsagePopover: View {
         .padding(.top, 12)
         .padding(.bottom, 8)
         .frame(width: Theme.popoverWidth)
-        .background(Theme.popoverTint)
-        .background(VisualEffectBackground())
+        .background(Theme.popover)
+        .environment(\.colorScheme, .dark)
         .animation(Theme.transition, value: state.showingSettings)
     }
 
@@ -120,20 +120,12 @@ struct AccountCard: View {
             RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous)
                 .fill(Theme.card)
         )
+        // The reset-first account is outlined: the whole card is marked, not one edge of it.
         .overlay(
             RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous)
-                .strokeBorder(Theme.cardStroke, lineWidth: Theme.cardStrokeWidth)
+                .strokeBorder(showsActiveMark && account.isActive ? Theme.liveStroke : .clear,
+                              lineWidth: Theme.liveStrokeWidth)
         )
-        // The reset-first account is marked at the card's edge: a rail reads as a property of the
-        // whole card.
-        .overlay(alignment: .leading) {
-            if showsActiveMark && account.isActive {
-                Rectangle()
-                    .fill(Theme.accent)
-                    .frame(width: Theme.activeRailWidth)
-            }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
         .animation(Theme.transition, value: account)
     }
 
